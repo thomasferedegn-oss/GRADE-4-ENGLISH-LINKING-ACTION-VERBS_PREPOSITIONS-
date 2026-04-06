@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grade 4 English: Verbs & Prepositions Quiz</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --error: #ef4444;
+            --bg-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-main);
+        }
+
+        #quiz-container {
+            background: var(--glass);
+            width: 95%;
+            max-width: 850px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            position: relative;
+            backdrop-filter: blur(10px);
+            margin: 20px;
+        }
+
+        #timer {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            font-weight: 800;
+            color: var(--error);
+            background: #fee2e2;
+            padding: 8px 16px;
+            border-radius: 99px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .screen { display: none; animation: fadeIn 0.4s ease-out; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 { font-size: 2rem; color: var(--primary); text-align: center; margin-bottom: 8px; font-weight: 800; }
+        .subtitle { text-align: center; color: var(--text-muted); margin-bottom: 30px; font-size: 1.1rem; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .input-group input { 
+            width: 100%; padding: 14px; border: 2px solid #e2e8f0; border-radius: 12px; 
+            box-sizing: border-box; font-size: 1rem; transition: border-color 0.2s;
+        }
+        .input-group input:focus { border-color: var(--primary); outline: none; }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.2s;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-start { background: var(--primary); color: white; width: 100%; margin-top: 20px; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
+        .btn-start:hover { background: var(--primary-hover); transform: translateY(-2px); }
+        
+        .btn-next { background: var(--secondary); color: white; }
+        .btn-back { background: #f1f5f9; color: var(--text-muted); }
+        .btn-submit { background: var(--primary); color: white; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.3); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+        .progress-container { margin-bottom: 30px; }
+        .progress-label { display: flex; justify-content: space-between; font-weight: 700; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; }
+        .progress-bar { height: 12px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        .question-text { font-size: 1.4rem; font-weight: 700; line-height: 1.4; margin-bottom: 25px; color: var(--text-main); }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 25px 0; }
+        @media (min-width: 600px) { .options-grid { grid-template-columns: repeat(3, 1fr); } }
+
+        .option-btn {
+            padding: 18px; border: 2px solid #e2e8f0; border-radius: 16px; cursor: pointer; 
+            text-align: center; font-weight: 700; background: white; transition: all 0.2s;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .option-btn:hover:not(.disabled) { border-color: var(--primary); background: #f8fafc; transform: translateY(-2px); }
+        .option-btn.correct { background: var(--success) !important; color: white !important; border-color: var(--success) !important; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3); }
+        .option-btn.wrong { background: var(--error) !important; color: white !important; border-color: var(--error) !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3); }
+
+        .explanation {
+            margin-top: 25px; padding: 20px; border-radius: 16px;
+            background: #f0f9ff; border: 1px solid #bae6fd; display: none;
+        }
+        .explanation-title { font-weight: 800; color: var(--secondary); font-size: 0.9rem; text-transform: uppercase; margin-bottom: 8px; display: block; }
+        .ethiopian-text { color: #0369a1; font-weight: 600; margin-top: 10px; border-top: 1px solid #e0f2fe; pt: 10px; }
+
+        .dashboard-card { text-align: center; }
+        .score-display {
+            font-size: 4rem; font-weight: 900; color: var(--primary); margin: 20px 0;
+            background: #f5f3ff; width: 180px; height: 180px; display: flex; 
+            align-items: center; justify-content: center; border-radius: 50%;
+            margin-left: auto; margin-right: auto; border: 8px solid white;
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.1);
+        }
+        .info-pill { background: #f1f5f9; padding: 8px 16px; border-radius: 99px; display: inline-block; margin: 5px; font-weight: 600; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="timer">⏱️ 60:00</div>
+    
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="screen active">
+        <h1>Grade 4 English Quiz</h1>
+        <p class="subtitle">Linking Verbs, Action Verbs, and Prepositions</p>
+        <div style="background: #f8fafc; padding: 25px; border-radius: 20px; border: 1px dashed #cbd5e1;">
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="student-name" placeholder="E.g. Abebe Kebede">
+            </div>
+            <div class="input-group">
+                <label>ID Number</label>
+                <input type="text" id="student-id" placeholder="E.g. ENG-2024-001">
+            </div>
+            <button class="btn btn-start" onclick="startQuiz()">Start Examination</button>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quiz-screen" class="screen">
+        <div class="progress-container">
+            <div class="progress-label">
+                <span id="question-header">QUESTION 1/60</span>
+                <span id="progress-percent">0% COMPLETE</span>
+            </div>
+            <div class="progress-bar"><div id="progress-fill" class="progress-fill"></div></div>
+        </div>
+
+        <div id="question-text" class="question-text"></div>
+        
+        <div class="options-grid" id="options"></div>
+
+        <div id="explanation-box" class="explanation">
+            <span class="explanation-title">Educational Feedback</span>
+            <p id="exp-en" style="margin:0; font-weight: 500;"></p>
+            <div class="ethiopian-text">
+                <p id="exp-am" style="margin:5px 0 0 0;"></p>
+            </div>
+        </div>
+
+        <div style="margin-top: 40px; display: flex; justify-content: space-between; gap: 10px;">
+            <button class="btn btn-back" id="back-btn" onclick="prevQuestion()">← Previous</button>
+            <button class="btn btn-next" id="next-btn" onclick="nextQuestion()">Next Question →</button>
+            <button class="btn btn-submit" id="submit-btn" style="display:none;" onclick="finishQuiz()">Finish & Submit Result</button>
+        </div>
+    </div>
+
+    <!-- Dashboard Screen -->
+    <div id="dashboard" class="screen dashboard-card">
+        <h1>Examination Complete</h1>
+        <div id="student-info" style="margin-bottom: 20px;"></div>
+        <div class="score-display" id="final-score">0/60</div>
+        <p id="grade-comment" style="font-size: 1.2rem; font-weight: 700; color: var(--text-muted);"></p>
+        
+        <div style="margin-top: 30px; display: flex; flex-direction: column; gap: 12px; max-width: 300px; margin-left: auto; margin-right: auto;">
+            <button class="btn btn-next" onclick="emailResults()">📧 Email Results to Teacher</button>
+            <button class="btn btn-back" onclick="location.reload()">🔄 Take Quiz Again</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        // PART 1: LINKING VERBS (1-25)
+        { q: "The milk ________ sour; I think it has expired.", options: ["sounds", "tastes", "becomes"], correct: 1, expEn: "Sensory verb 'tastes' is used for flavor properties.", expAm: "ጣዕምን ለመግለጽ 'tastes' የሚለው ቃል ጥቅም ላይ ይውላል።" },
+        { q: "They ________ professional dancers for many years.", options: ["am", "was", "were"], correct: 2, expEn: "'They' is plural and requires the past plural verb 'were'.", expAm: "ለብዙ ቁጥር (They) 'were' የሚለው ግስ ጥቅም ላይ ይውላል።" },
+        { q: "That idea ________ wonderful! Let's do it.", options: ["sounds", "tastes", "smells"], correct: 0, expEn: "'Sounds' is used for auditory suggestions or ideas.", expAm: "ሀሳብን ወይም ጥቆማን ለመግለጽ 'sounds' ጥቅም ላይ ይውላል።" },
+        { q: "My brother ________ a doctor after five years of study.", options: ["became", "looked", "stayed"], correct: 0, expEn: "'Became' shows a change in state or profession.", expAm: "ሙያን ወይም ለውጥን ለመግለጽ 'became' (ሆነ) ጥቅም ላይ ይውላል።" },
+        { q: "You ________ very happy today. Did something good happen?", options: ["sound", "look", "feel"], correct: 1, expEn: "'Look' describes the external appearance.", expAm: "ውጫዊ ገጽታን ለመግለጽ 'look' ጥቅም ላይ ይውላል።" },
+        { q: "The children ________ quiet during the movie.", options: ["felt", "tasted", "appeared"], correct: 2, expEn: "'Appeared' describes how they seemed to others.", expAm: "እንዴት እንደሚታዩ ለመግለጽ 'appeared' (ይመስሉ ነበር) ጥቅም ላይ ይውላል።" },
+        { q: "I ________ exhausted after the long hike yesterday.", options: ["was", "were", "am"], correct: 0, expEn: "'I' takes 'was' in the past tense.", expAm: "ለ 'I' ባለፈ ጊዜ 'was' ጥቅም ላይ ይውላል።" },
+        { q: "The perfume ________ like fresh roses.", options: ["sounds", "smells", "becomes"], correct: 1, expEn: "'Smells' is the sensory verb for scent.", expAm: "ለሽታ 'smells' ጥቅም ላይ ይውላል።" },
+        { q: "This blanket ________ very itchy; I don't like it.", options: ["tastes", "sounds", "feels"], correct: 2, expEn: "'Feels' is used for physical texture or sensation.", expAm: "ለዳሰሳ ወይም ስሜት 'feels' ጥቅም ላይ ይውላል።" },
+        { q: "The sky ________ dark just before the storm started.", options: ["looked", "smelled", "sounded"], correct: 0, expEn: "'Looked' describes the visual change of the sky.", expAm: "የሰማይን መልክ ለመግለጽ 'looked' ጥቅም ላይ ይውላል።" },
+        { q: "She ________ a famous actress in the 1990s.", options: ["were", "was", "is"], correct: 1, expEn: "Singular subject 'She' uses 'was' for the past.", expAm: "ለአንድ ሴት (She) ባለፈ ጊዜ 'was' ጥቅም ላይ ይውላል።" },
+        { q: "The soup ________ a bit too salty for me.", options: ["sounds", "tastes", "looks"], correct: 1, expEn: "Flavor is identified by 'tastes'.", expAm: "ጣዕምን ለመለየት 'tastes' ጥቅም ላይ ይውላል።" },
+        { q: "Your new car ________ expensive.", options: ["smells", "tastes", "looks"], correct: 2, expEn: "Appearance is identified by 'looks'.", expAm: "መልክን ወይም ሁኔታን ለማየት 'looks' ጥቅም ላይ ይውላል።" },
+        { q: "I ________ a student at this university now.", options: ["am", "is", "are"], correct: 0, expEn: "Current state for 'I' always uses 'am'.", expAm: "ለ 'I' በአሁን ጊዜ 'am' ጥቅም ላይ ይውላል።" },
+        { q: "The weather ________ cold very quickly last night.", options: ["sounded", "felt", "tasted"], correct: 1, expEn: "'Felt' is used for temperature sensation.", expAm: "ለሙቀት ስሜት 'felt' ጥቅም ላይ ይውላል።" },
+        { q: "Those shoes ________ uncomfortable for walking.", options: ["seem", "smell", "taste"], correct: 0, expEn: "'Seem' is a linking verb expressing an impression.", expAm: "'Seem' (ይመስላሉ) አስተያየትን ለመግለጽ ይጠቅማል።" },
+        { q: "The music ________ a bit too loud for this room.", options: ["smells", "tastes", "sounds"], correct: 2, expEn: "Audio intensity is described by 'sounds'.", expAm: "ለድምፅ 'sounds' ጥቅም ላይ ይውላል።" },
+        { q: "We ________ best friends since primary school.", options: ["was", "am", "appear"], correct: 2, expEn: "'Appear' works as a linking verb here (meaning seem).", expAm: "ሁኔታን ለመግለጽ 'appear' ጥቅም ላይ ይውላል።" },
+        { q: "That man ________ a detective in the movies.", options: ["acts", "tastes", "sounds"], correct: 0, expEn: "'Acts' functions as a linking verb describing behavior.", expAm: "ባህሪን ለመግለጽ 'acts' ጥቅም ላይ ይውላል።" },
+        { q: "The cake ________ delicious when it was baking.", options: ["sounded", "smelled", "felt"], correct: 1, expEn: "Scent from baking is 'smelled'.", expAm: "ለጥሩ ሽታ 'smelled' ጥቅም ላይ ይውላል።" },
+        { q: "You ________ just like your mother when you smile.", options: ["become", "look", "stay"], correct: 1, expEn: "Visual similarity uses 'look'.", expAm: "ተመሳሳይነትን ለማሳየት 'look' ጥቅም ላይ ይውላል።" },
+        { q: "The surface of the table ________ smooth.", options: ["feels", "tastes", "sounds"], correct: 0, expEn: "Texture is sensed by 'feels'.", expAm: "የገጽታ ልዝብነትን ለመግለጽ 'feels' ጥቅም ላይ ይውላል።" },
+        { q: "He ________ calm despite the emergency.", options: ["smelled", "felt", "tasted"], correct: 1, expEn: "Emotional state uses 'felt'.", expAm: "የውስጥ ስሜትን ለመግለጽ 'felt' ጥቅም ላይ ይውላል።" },
+        { q: "The mystery ________ solved by the end of the book.", options: ["looked", "sounded", "was"], correct: 2, expEn: "'Was' links the subject to its final state.", expAm: "'Was' ያለፈን ሁኔታ ያገናኛል።" },
+        { q: "Her voice ________ beautiful on the recording.", options: ["sounds", "tastes", "smells"], correct: 0, expEn: "Voice quality is identified by 'sounds'.", expAm: "ለድምፅ ጥራት 'sounds' ጥቅም ላይ ይውላል።" },
+        
+        // PART 2: ACTION VERBS (26-35)
+        { q: "Which of the following is an ACTION verb?", options: ["run", "seem", "believe"], correct: 0, expEn: "'Run' is a physical action you can do.", expAm: "'Run' (መሮጥ) የሚታይ ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["is", "kick", "understand"], correct: 1, expEn: "'Kick' is a physical movement.", expAm: "'Kick' (መምታት) አካላዊ ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["appear", "taste", "dance"], correct: 2, expEn: "'Dance' is a physical activity.", expAm: "'Dance' (መጨፈር) ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["write", "belong", "become"], correct: 0, expEn: "'Write' is a manual action.", expAm: "'Write' (መጻፍ) ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["smell", "jump", "know"], correct: 1, expEn: "'Jump' is a physical action.", expAm: "'Jump' (መዝለል) ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["look", "realize", "climb"], correct: 2, expEn: "'Climb' requires physical effort.", expAm: "'Climb' (መውጣት) ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["sing", "was", "prefer"], correct: 0, expEn: "'Sing' is a vocal action.", expAm: "'Sing' (መዘመር) ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["forget", "paint", "stay"], correct: 1, expEn: "'Paint' is a creative action.", expAm: "'Paint' (መቀባት) ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["build", "remain", "suppose"], correct: 0, expEn: "'Build' is a construction action.", expAm: "'Build' (መገንባት) ድርጊት ነው።" },
+        { q: "Which of the following is an ACTION verb?", options: ["feel", "love", "swim"], correct: 2, expEn: "'Swim' is a physical action.", expAm: "'Swim' (መዋኘት) ድርጊት ነው።" },
+        
+        // PART 3: PREPOSITIONS (36-60)
+        { q: "We are meeting our friends ________ the cinema.", options: ["at", "in", "on"], correct: 0, expEn: "'At' is used for a specific point/location.", expAm: "ለተወሰነ ቦታ 'at' ጥቅም ላይ ይውላል።" },
+        { q: "I left my laptop ________ the kitchen table.", options: ["at", "in", "on"], correct: 2, expEn: "'On' is used for surfaces.", expAm: "ለገጽታ (ጠረጴዛ) 'on' ጥቅም ላይ ይውላል።" },
+        { q: "My birthday is ________ October.", options: ["at", "in", "on"], correct: 1, expEn: "'In' is used for months.", expAm: "ለወራት 'in' ጥቅም ላይ ይውላል።" },
+        { q: "There is a beautiful painting ________ the ceiling.", options: ["at", "in", "on"], correct: 2, expEn: "'On' is used for surfaces like ceilings.", expAm: "ለኮርኒስ 'on' ጥቅም ላይ ይውላል።" },
+        { q: "I will see you ________ lunchtime.", options: ["at", "in", "on"], correct: 0, expEn: "'At' is used for specific times of the day.", expAm: "ለተወሰነ ሰዓት 'at' ጥቅም ላይ ይውላል።" },
+        { q: "They live ________ a very small apartment.", options: ["at", "in", "on"], correct: 1, expEn: "'In' is used for enclosed spaces.", expAm: "ለቤት ውስጥ 'in' ጥቅም ላይ ይውላል።" },
+        { q: "The train arrives ________ 6:30 PM.", options: ["in", "at", "on"], correct: 1, expEn: "'At' is used for exact clock times.", expAm: "ለሰዓት 'at' ጥቅም ላይ ይውላል።" },
+        { q: "I love to go skiing ________ winter.", options: ["at", "in", "on"], correct: 1, expEn: "'In' is used for seasons.", expAm: "ለወቅቶች 'in' ጥቅም ላይ ይውላል።" },
+        { q: "Is there any milk ________ the fridge?", options: ["at", "in", "on"], correct: 1, expEn: "'In' is used for containers.", expAm: "በውስጥ ላለ ነገር 'in' ጥቅም ላይ ይውላል።" },
+        { q: "We always have a big dinner ________ Christmas Day.", options: ["at", "on", "in"], correct: 1, expEn: "'On' is used for specific days.", expAm: "ለቀናት 'on' ጥቅም ላይ ይውላል።" },
+        { q: "She is sitting ________ the grass.", options: ["at", "in", "on"], correct: 2, expEn: "'On' is used for surfaces like grass.", expAm: "ለሳር ላይ 'on' ጥቅም ላይ ይውላል።" },
+        { q: "My grandfather was born ________ 1955.", options: ["at", "in", "on"], correct: 1, expEn: "'In' is used for years.", expAm: "ለአመታት 'in' ጥቅም ላይ ይውላል።" },
+        { q: "Please wait for me ________ the bus stop.", options: ["at", "in", "on"], correct: 0, expEn: "'At' is used for specific locations.", expAm: "ለአውቶቡስ ማቆሚያ 'at' ይጠቅማል።" },
+        { q: "I am going to the gym ________ Monday morning.", options: ["at", "on", "in"], correct: 1, expEn: "'On' is used for specific days/mornings.", expAm: "ለቀናት 'on' ጥቅም ላይ ይውላል።" },
+        { q: "Paris is beautiful ________ the springtime.", options: ["at", "in", "on"], correct: 1, expEn: "'In' is used for seasons.", expAm: "ለወቅቶች 'in' ጥቅም ላይ ይውላል።" },
+        { q: "Put your signature ________ the bottom of the page.", options: ["at", "in", "on"], correct: 0, expEn: "'At' is used for specific points on a page.", expAm: "ለተወሰነ ቦታ 'at' ጥቅም ላይ ይውላል።" },
+        { q: "We went for a walk ________ the park.", options: ["on", "in", "at"], correct: 1, expEn: "'In' is used for bounded areas like parks.", expAm: "ለፓርክ 'in' ጥቅም ላይ ይውላል።" },
+        { q: "The keys are hanging ________ the hook.", options: ["at", "on", "in"], correct: 1, expEn: "'On' indicates contact with a support/hook.", expAm: "ለመንጠቆ 'on' ጥቅም ላይ ይውላል።" },
+        { q: "I usually wake up ________ dawn.", options: ["at", "in", "on"], correct: 0, expEn: "'At' is used for specific times of day like dawn.", expAm: "ለቀን ክፍለ ጊዜ (ንጋት) 'at' ይጠቅማል።" },
+        { q: "He is currently ________ work.", options: ["in", "at", "on"], correct: 1, expEn: "'At work' is a standard prepositional phrase.", expAm: "ለስራ ቦታ 'at' ጥቅም ላይ ይውላል።" },
+        { q: "The news is ________ the front page of the newspaper.", options: ["at", "on", "in"], correct: 1, expEn: "'On' is used for the surface of a page.", expAm: "ለጋዜጣ ገጽ 'on' ጥቅም ላይ ይውላል።" },
+        { q: "I'll finish my homework ________ an hour.", options: ["at", "in", "on"], correct: 1, expEn: "'In' expresses time duration.", expAm: "ለጊዜ ርዝመት 'in' ጥቅም ላይ ይውላል።" },
+        { q: "There are many stars ________ the sky tonight.", options: ["at", "in", "on"], correct: 1, expEn: "'In' is used for the sky/atmosphere.", expAm: "ለሰማይ 'in' ጥቅም ላይ ይውላል።" },
+        { q: "We met ________ a wedding last summer.", options: ["at", "in", "on"], correct: 0, expEn: "'At' is used for social events.", expAm: "ለዝግጅቶች (ሰርግ) 'at' ጥቅም ላይ ይውላል።" },
+        { q: "The spider is crawling ________ the wall.", options: ["at", "on", "in"], correct: 1, expEn: "'On' is used for vertical surfaces.", expAm: "ለግድግዳ 'on' ጥቅም ላይ ይውላል።" }
+    ];
+
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 3600; 
+    let timerInterval;
+    let answeredQuestions = new Array(questions.length).fill(null);
+
+    function startQuiz() {
+        const name = document.getElementById('student-name').value;
+        const id = document.getElementById('student-id').value;
+
+        if (!name.trim() || !id.trim()) {
+            alert("Please enter both Name and ID to proceed.");
+            return;
+        }
+
+        document.getElementById('setup-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        
+        startTimer();
+        showQuestion();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText = `⏱️ ${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                finishQuiz();
+            }
+        }, 1000);
+    }
+
+    function showQuestion() {
+        const q = questions[currentQuestionIndex];
+        document.getElementById('question-header').innerText = `QUESTION ${currentQuestionIndex + 1}/${questions.length}`;
+        document.getElementById('question-text').innerText = q.q;
+        
+        const optionsDiv = document.getElementById('options');
+        optionsDiv.innerHTML = '';
+        
+        q.options.forEach((opt, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'option-btn';
+            btn.innerHTML = `<span style="font-size:0.8rem; color:#94a3b8;">OPTION ${String.fromCharCode(65 + index)}</span><span>${opt}</span>`;
+            
+            if (answeredQuestions[currentQuestionIndex] !== null) {
+                btn.classList.add('disabled');
+                if (index === q.correct) btn.classList.add('correct');
+                if (answeredQuestions[currentQuestionIndex] === index && index !== q.correct) btn.classList.add('wrong');
+            } else {
+                btn.onclick = () => handleAnswer(index);
+            }
+            optionsDiv.appendChild(btn);
+        });
+
+        const percent = Math.round(((currentQuestionIndex + 1) / questions.length) * 100);
+        document.getElementById('progress-fill').style.width = `${percent}%`;
+        document.getElementById('progress-percent').innerText = `${percent}% COMPLETE`;
+
+        if (answeredQuestions[currentQuestionIndex] !== null) {
+            showExplanation(q);
+        } else {
+            document.getElementById('explanation-box').style.display = 'none';
+        }
+
+        document.getElementById('back-btn').disabled = currentQuestionIndex === 0;
+        document.getElementById('next-btn').style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'inline-flex';
+        document.getElementById('submit-btn').style.display = currentQuestionIndex === questions.length - 1 ? 'inline-flex' : 'none';
+    }
+
+    function handleAnswer(index) {
+        const q = questions[currentQuestionIndex];
+        answeredQuestions[currentQuestionIndex] = index;
+        
+        if (index === q.correct) {
+            score++;
+        }
+        
+        showQuestion(); 
+    }
+
+    function showExplanation(q) {
+        const box = document.getElementById('explanation-box');
+        box.style.display = 'block';
+        document.getElementById('exp-en').innerText = q.expEn;
+        document.getElementById('exp-am').innerText = q.expAm;
+    }
+
+    function nextQuestion() {
+        if (currentQuestionIndex < questions.length - 1) {
+            currentQuestionIndex++;
+            showQuestion();
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestionIndex > 0) {
+            currentQuestionIndex--;
+            showQuestion();
+        }
+    }
+
+    function finishQuiz() {
+        clearInterval(timerInterval);
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('dashboard').classList.add('active');
+        document.getElementById('timer').style.display = 'none';
+
+        const name = document.getElementById('student-name').value;
+        const id = document.getElementById('student-id').value;
+        
+        document.getElementById('student-info').innerHTML = `
+            <div class="info-pill">👤 ${name}</div>
+            <div class="info-pill">🆔 ID: ${id}</div>
+        `;
+        document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+
+        let comment = "";
+        const percent = (score / questions.length) * 100;
+        if (percent >= 85) comment = "Brilliant Result! 🏆";
+        else if (percent >= 70) comment = "Well Done! ⭐";
+        else if (percent >= 50) comment = "Satisfactory Effort! 📖";
+        else comment = "Need more practice. Keep going! ✍️";
+        
+        document.getElementById('grade-comment').innerText = comment;
+    }
+
+    function emailResults() {
+        const name = document.getElementById('student-name').value;
+        const id = document.getElementById('student-id').value;
+        const body = `GRADE 4 ENGLISH QUIZ RESULTS%0A------------------------%0AStudent: ${name}%0AID Number: ${id}%0AScore: ${score}/${questions.length}%0APercentage: ${((score/questions.length)*100).toFixed(2)}%%0A------------------------`;
+        window.location.href = `mailto:mesayferedegn2@gmail.com?subject=Score Report: ${name}&body=${body}`;
+    }
+</script>
+
+</body>
+</html>
